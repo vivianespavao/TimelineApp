@@ -38,6 +38,33 @@ resolve_packages() {
     echo "HTTPContractKit $(/usr/bin/python3 -c "import json,sys; print(next(p['state'].get('version') or p['state'].get('revision') for p in json.load(open(sys.argv[1]))['pins'] if p['identity'] == 'httpcontractkit'))" "$RESOLVED")"
 }
 
+test_library() {
+    local device_id checkout source
+    device_id="$(simulator_id)"
+    if [[ -z "$device_id" ]]; then
+        echo "Nenhum simulador de iPhone disponível. Instale um pelo Xcode (Settings ▸ Components)."
+        exit 1
+    fi
+    resolve_packages
+    checkout="$DERIVED_DATA/SourcePackages/checkouts/HTTPContractKit"
+    source="$ROOT/.build/HTTPContractKit"
+    rm -rf "$source"
+    mkdir -p "$source"
+    # Copia a versão resolvida pelo app, para testar exatamente o que o app usa sem mexer no cache do SwiftPM.
+    (cd "$checkout" && tar --exclude .git -cf - .) | (cd "$source" && tar -xf -)
+    echo ""
+    echo "▶ Testando o HTTPContractKit (versão usada pelo app) no simulador"
+    echo "Simulador: $(xcrun simctl list devices | grep "$device_id" | sed 's/^ *//')"
+    xcrun simctl bootstatus "$device_id" -b > /dev/null
+    (cd "$source" && run xcodebuild test \
+        -scheme HTTPContractKit \
+        -destination "id=$device_id" \
+        -derivedDataPath "$ROOT/.build/ci-library" \
+        -parallel-testing-enabled NO \
+        -skipPackagePluginValidation)
+    echo "✅ Testes do HTTPContractKit OK"
+}
+
 build_app() {
     resolve_packages
     echo ""
@@ -75,16 +102,18 @@ test_app() {
 }
 
 case "${1:-all}" in
+    library) test_library ;;
     build) build_app ;;
     test) test_app ;;
     all)
-        build_app
+        LATEST_PACKAGES=1 test_library
+        LATEST_PACKAGES=0 build_app
         LATEST_PACKAGES=0 test_app
         echo ""
-        echo "✅ TimelineApp OK"
+        echo "✅ Ecossistema OK: HTTPContractKit testado, TimelineApp compilado e testado"
         ;;
     *)
-        echo "Uso: $0 [all|build|test]"
+        echo "Uso: $0 [all|library|build|test]"
         exit 1
         ;;
 esac
