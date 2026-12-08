@@ -1,0 +1,29 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "0 9 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  app:
+    name: TimelineApp com a versão mais recente do HTTPContractKit
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Versão do Xcode
+        run: xcodebuild -version
+      - name: Compilar
+        run: ./scripts/ci.sh build
+        env:
+          LATEST_PACKAGES: "1"
+      - name: Testar no simulador
+        run: ./scripts/ci.sh test

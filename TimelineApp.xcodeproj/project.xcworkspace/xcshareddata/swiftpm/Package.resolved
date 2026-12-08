@@ -1,0 +1,24 @@
+{
+  "originHash" : "d4b1f688c18aa466f51ac589d185cd38ece018665d239f187c67cc0a83269a07",
+  "pins" : [
+    {
+      "identity" : "httpcontractkit",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/vivianespavao/HTTPContractKit.git",
+      "state" : {
+        "revision" : "e5d80c166c15eb1763543bcc83c69f7c58099217",
+        "version" : "1.0.0"
+      }
+    },
+    {
+      "identity" : "swiftlintplugins",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/SimplyDanny/SwiftLintPlugins",
+      "state" : {
+        "revision" : "ef7d692fc6706e8f5628e26bcafaefa445c58a97",
+        "version" : "0.65.1"
+      }
+    }
+  ],
+  "version" : 3
+}
