@@ -18,7 +18,7 @@ simulator_id() {
 
 run() {
     if command -v xcbeautify >/dev/null 2>&1; then
-        "$@" | xcbeautify
+        "$@" | xcbeautify --disable-logging
     else
         "$@"
     fi

@@ -21,7 +21,7 @@ final class LoginView: UIView {
     private let stackView = UIStackView()
 
     // MARK: Init
-    
+
     override init(frame: CGRect) {
         super.init(frame: frame)
         setupViews()
